@@ -1,0 +1,7 @@
+CARA PAKAI (Windows)
+1. Install Node.js dari https://nodejs.org (sekali saja)
+2. Klik kanan zip, Extract All
+3. Buka folder hasil extract, klik dua kali JALANKAN
+4. Tunggu, browser terbuka otomatis
+
+Manual: buka terminal di folder ini, ketik: npm install lalu npm start, buka localhost:3000
