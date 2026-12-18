@@ -1,37 +1,50 @@
-# Adaptive Production Recovery System
+# APRS-SIMULASI (Adaptive Production Recovery System)
 
-Aplikasi web untuk menentukan strategi pemulihan produksi yang terganggu.
+Aplikasi web untuk menentukan dan menyimulasikan strategi pemulihan produksi yang terganggu berdasarkan estimasi waktu dan biaya.
 
-## Cara menjalankan
-1. Install Node.js versi 20 LTS atau lebih baru: https://nodejs.org
-2. Buka terminal di folder proyek, jalankan `npm install`
-3. Jalankan `npm start`
-4. Buka http://localhost:3000
+Dibuat dengan Node.js, Express, EJS, dan Sequelize (SQLite).
 
-Database SQLite dan data contoh dibuat otomatis. Tidak perlu MySQL/XAMPP.
+## Persyaratan
+- Node.js versi 20 LTS atau lebih baru (`https://nodejs.org`)
 
-## Simulasi
-Buka menu "Daftar Kasus", klik **Simulasi** pada satu kasus. Lini produksi bergerak, sistem memilih strategi
-tiap hari, dan tombol "Picu gangguan mesin" menguji kemampuan adaptif sistem.
+## Instalasi
+```bash
+git clone https://github.com/sebastiandanitza/APRS-SIMULASI.git
+cd APRS-SIMULASI
+npm install
+```
 
-## Struktur folder
-- `app.js` — entry point
-- `config/` — koneksi Sequelize
-- `models/` — 2 tabel: ProductionLines (1) ── (N) RecoveryCases
-- `classes/` — OOP: strategi pemulihan + AdaptiveEngine
-- `services/` — baca/tulis file laporan (async)
-- `controllers/`, `routes/` — logika request dan URL
-- `views/` — EJS dengan `layout.ejs`
-- `exports/` — laporan JSON hasil analisis
+## Menjalankan
+```bash
+npm start
+```
+Buka `http://localhost:3000` di peramban (atau klik dua kali `JALANKAN.bat` di Windows setelah mengekstrak folder).
 
-## Algoritma
-1. Moving average: MA = rata-rata 3 output terakhir
-2. Growth rate (compound): ((akhir/awal)^(1/(n-1)) - 1) x 100%
-3. Regresi linear least squares: y = a + bx, prediksi pada x = n
-4. Estimasi output: 0,5 x MA + 0,5 x prediksi regresi
-5. Waktu pemulihan: ceil(backlog / output efektif)
-6. Min-max normalization: (max - x) / (max - min)
-7. Skor: 0,6 x skor waktu + 0,4 x skor biaya. Dipilih skor tertinggi yang memenuhi deadline;
-   jika tidak ada, dipilih yang tercepat.
+Database SQLite dan data awal dibuat otomatis saat dijalankan pertama kali.
 
-Asumsi model: lembur menaikkan output 35% (maks. 120% kapasitas lini). Bobot dan asumsi dapat diubah di `classes/`.
+## Simulasi & Analisis
+- Buka menu **Daftar Kasus**, pilih kasus, lalu klik **Simulasi** untuk menjalankan simulasi harian interaktif dan menguji tombol **Picu gangguan mesin**.
+- **Metode & Formula:**
+  1. *Moving Average*: rata-rata 3 output terakhir
+  2. *Compound Growth Rate*: `((akhir / awal) ^ (1 / (n - 1)) - 1) × 100%`
+  3. *Least-Squares Linear Regression*: `y = a + bx`, prediksi pada `x = n`
+  4. *Estimasi Output*: `0,5 × Moving Average + 0,5 × Prediksi Regresi`
+  5. *Waktu Pemulihan*: `ceil(backlog / output efektif)`
+  6. *Min-Max Normalization*: `(max - x) / (max - min)`
+  7. *Weighted Scoring*: `0,6 × skor waktu + 0,4 × skor biaya` (memprioritaskan skor tertinggi yang memenuhi deadline; jika tidak ada, memilih opsi tercepat).
+
+## Struktur Folder
+
+| Folder / File | Isi |
+| --- | --- |
+| `app.js` | Titik masuk aplikasi Express dan sinkronisasi database |
+| `config/` | Konfigurasi koneksi Sequelize dan SQLite |
+| `models/` | Model Sequelize (`ProductionLine` dan `RecoveryCase`) serta relasinya |
+| `classes/` | Logika OOP strategi pemulihan (`RecoveryStrategy`, strategi turunan) dan `AdaptiveEngine` |
+| `controllers/` | Penanganan alur request/response kasus dan lini produksi |
+| `routes/` | Definisi rute halaman dan aksi CRUD |
+| `services/` | Layanan baca/tulis/hapus laporan JSON asinkron ke folder `exports/` |
+| `views/` | Template EJS (`layout.ejs`, halaman utama, lini produksi, dan kasus/simulasi) |
+| `public/` | Berkas gaya CSS (`style.css`) sisi peramban |
+| `exports/` | Hasil ekspor laporan analisis kasus dalam format JSON |
+
